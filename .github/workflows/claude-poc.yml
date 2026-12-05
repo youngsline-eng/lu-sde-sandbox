@@ -1,0 +1,48 @@
+name: Claude PoC (owner dispatch)
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: claude-poc
+  cancel-in-progress: false
+
+jobs:
+  claude:
+    # Owner-only manual run, default branch only.
+    if: github.actor == 'youngsline-eng' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Run Claude Code
+        uses: anthropics/claude-code-action@55f40d5a5f8e26ab89392273c9ba4aa91db07a19 # v1.0.295
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            This is a synthetic proof-of-concept task in a public sandbox repository.
+            1. Create a new branch named claude/poc-multiply from the current checkout.
+            2. Add synthetic/mathx.py with a pure function multiply(a, b), and
+               synthetic/__init__.py (empty).
+            3. Add tests/test_mathx.py using unittest with at least 4 cases.
+            4. Add a minimal Python .gitignore (__pycache__/, *.py[cod]).
+            5. Run: python3 -m unittest discover -s tests -v. At least 4 tests must run and all must pass.
+            6. Commit only the new source, test and .gitignore files (no bytecode), push the branch,
+               and open a pull request into the default branch titled
+               "LU-SDE-03B PoC synthetic change" using gh pr create.
+            Do not modify anything under .github/. Do not touch other branches.
+          claude_args: |
+            --permission-mode acceptEdits
+            --max-turns 20
+            --allowedTools "Bash(git checkout:*),Bash(git status:*),Bash(git diff:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Bash(python3 -m unittest discover -s tests -v),Bash(gh pr create:*)"
