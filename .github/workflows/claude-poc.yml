@@ -37,7 +37,7 @@ jobs:
                synthetic/__init__.py (empty).
             3. Add tests/test_mathx.py using unittest with at least 4 cases.
             4. Add a minimal Python .gitignore (__pycache__/, *.py[cod]).
-            5. Run: python3 -m unittest -v. All tests must pass.
+            5. Run: python3 -m unittest discover -s tests -v. At least 4 tests must run and all must pass.
             6. Commit only the new source, test and .gitignore files (no bytecode), push the branch,
                and open a pull request into the default branch titled
                "LU-SDE-03B PoC synthetic change" using gh pr create.
@@ -45,4 +45,4 @@ jobs:
           claude_args: |
             --permission-mode acceptEdits
             --max-turns 20
-            --allowedTools "Bash(git checkout:*),Bash(git status:*),Bash(git diff:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Bash(python3 -m unittest:*),Bash(gh pr create:*)"
+            --allowedTools "Bash(git checkout:*),Bash(git status:*),Bash(git diff:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Bash(python3 -m unittest discover -s tests -v),Bash(gh pr create:*)"
